@@ -1,4 +1,3 @@
--- Synthetic CRM extract for Atlas Foods
 USE [AtlasFoods_DW];
 GO
 SET XACT_ABORT ON;
