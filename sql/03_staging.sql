@@ -1,5 +1,7 @@
 /*
-
+    Project: Atlas Foods Data Warehouse
+    Author: Abdelmajid NIDNASSER
+    Description: Create staging tables for raw data ingestion
 */
 
 USE [AtlasFoods_DW];
