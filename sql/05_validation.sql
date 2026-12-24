@@ -774,3 +774,246 @@ ORDER BY DimensionName;
 
 GO
 -----
+WITH StagingMetrics AS (
+    SELECT COUNT(*) AS StagingRows
+    FROM stg.Sales
+),
+
+WarehouseMetrics AS (
+    SELECT COUNT(*) AS WarehouseRows
+    FROM dw.FactSales
+)
+
+SELECT
+    s.StagingRows,
+    w.WarehouseRows,
+
+    s.StagingRows - w.WarehouseRows
+        AS UnloadedRows,
+
+    CAST(
+        w.WarehouseRows * 100.0 /
+        NULLIF(s.StagingRows, 0)
+        AS DECIMAL(5, 2)
+    ) AS LoadPercentage,
+
+    CASE
+        WHEN s.StagingRows = 15000
+         AND w.WarehouseRows = 14940
+        THEN 'PASS'
+        ELSE 'FAIL'
+    END AS ValidationStatus
+
+FROM StagingMetrics AS s
+CROSS JOIN WarehouseMetrics AS w;
+
+
+GO
+-----
+SELECT
+    COUNT(*) AS TotalSales,
+
+    COUNT(DISTINCT SalesKey)
+        AS UniqueSalesKeys,
+
+    COUNT(DISTINCT SalesLineID)
+        AS UniqueSalesLines,
+
+    COUNT(*) - COUNT(DISTINCT SalesLineID)
+        AS DuplicateSales,
+
+    COUNT(DISTINCT OrderID)
+        AS TotalOrders,
+
+    COUNT(*) - COUNT(CustomerKey)
+        AS MissingCustomerKeys,
+
+    COUNT(*) - COUNT(ProductKey)
+        AS MissingProductKeys,
+
+    COUNT(*) - COUNT(DateKey)
+        AS MissingDateKeys
+
+FROM dw.FactSales;
+
+
+GO
+-----
+SELECT
+    f.SalesLineID,
+    f.OrderID,
+    f.CustomerKey,
+    f.ProductKey,
+    f.DateKey
+
+FROM dw.FactSales AS f
+
+LEFT JOIN dw.DimCustomer AS c
+    ON f.CustomerKey = c.CustomerKey
+
+LEFT JOIN dw.DimProduct AS p
+    ON f.ProductKey = p.ProductKey
+
+LEFT JOIN dw.DimDate AS d
+    ON f.DateKey = d.DateKey
+
+WHERE c.CustomerKey IS NULL
+   OR p.ProductKey IS NULL
+   OR d.DateKey IS NULL;
+
+
+   GO
+   -----
+SELECT
+    f.SalesLineID,
+    f.Quantity,
+    f.UnitPrice,
+    p.UnitCost,
+
+    f.SalesAmount AS StoredSalesAmount,
+    f.Quantity * f.UnitPrice AS ExpectedSalesAmount,
+
+    f.TotalCost AS StoredTotalCost,
+    f.Quantity * p.UnitCost AS ExpectedTotalCost,
+
+    f.Profit AS StoredProfit,
+
+    f.Quantity * (f.UnitPrice - p.UnitCost)
+        AS ExpectedProfit
+
+FROM dw.FactSales AS f
+
+INNER JOIN dw.DimProduct AS p
+    ON f.ProductKey = p.ProductKey
+
+WHERE f.SalesAmount <> f.Quantity * f.UnitPrice
+
+   OR f.TotalCost <> f.Quantity * p.UnitCost
+
+   OR f.Profit <> f.Quantity * (f.UnitPrice - p.UnitCost);
+
+
+GO
+-----
+SELECT
+    COUNT(*) AS TotalSalesLines,
+
+    COUNT(DISTINCT OrderID) AS TotalOrders,
+
+    COUNT(DISTINCT CustomerKey) AS ActiveCustomers,
+
+    COUNT(DISTINCT ProductKey) AS ActiveProducts,
+
+    SUM(Quantity) AS TotalQuantity,
+
+    SUM(SalesAmount) AS TotalRevenue,
+
+    SUM(TotalCost) AS TotalCost,
+
+    SUM(Profit) AS GrossProfit,
+
+    CAST(
+        SUM(Profit) * 100.0 /
+        NULLIF(SUM(SalesAmount), 0)
+        AS DECIMAL(10, 2)
+    ) AS GrossMarginPercentage,
+
+    CAST(
+        SUM(SalesAmount) /
+        NULLIF(COUNT(DISTINCT OrderID), 0)
+        AS DECIMAL(18, 2)
+    ) AS AverageOrderValue
+
+FROM dw.FactSales;
+
+
+GO
+-----
+SELECT
+    d.YearNumber,
+
+    COUNT(DISTINCT f.OrderID)
+        AS TotalOrders,
+
+    SUM(f.Quantity)
+        AS TotalQuantity,
+
+    SUM(f.SalesAmount)
+        AS TotalRevenue,
+
+    SUM(f.TotalCost)
+        AS TotalCost,
+
+    SUM(f.Profit)
+        AS GrossProfit,
+
+    CAST(
+        SUM(f.Profit) * 100.0 /
+        NULLIF(SUM(f.SalesAmount), 0)
+        AS DECIMAL(10, 2)
+    ) AS GrossMarginPercentage
+
+FROM dw.FactSales AS f
+
+INNER JOIN dw.DimDate AS d
+    ON f.DateKey = d.DateKey
+
+GROUP BY d.YearNumber
+
+ORDER BY d.YearNumber;
+
+
+GO
+-----
+WITH WarehouseMetrics AS (
+
+    SELECT
+        'DimCustomer' AS TableName,
+        300 AS ExpectedRows,
+        COUNT(*) AS ActualRows
+    FROM dw.DimCustomer
+
+    UNION ALL
+
+    SELECT
+        'DimProduct',
+        100,
+        COUNT(*)
+    FROM dw.DimProduct
+
+    UNION ALL
+
+    SELECT
+        'DimDate',
+        731,
+        COUNT(*)
+    FROM dw.DimDate
+
+    UNION ALL
+
+    SELECT
+        'FactSales',
+        14940,
+        COUNT(*)
+    FROM dw.FactSales
+)
+
+SELECT
+    TableName,
+    ExpectedRows,
+    ActualRows,
+    ActualRows - ExpectedRows AS Difference,
+
+    CASE
+        WHEN ActualRows = ExpectedRows
+        THEN 'PASS'
+        ELSE 'FAIL'
+    END AS ValidationStatus
+
+FROM WarehouseMetrics
+
+ORDER BY TableName;
+
+
+GO
+-----
