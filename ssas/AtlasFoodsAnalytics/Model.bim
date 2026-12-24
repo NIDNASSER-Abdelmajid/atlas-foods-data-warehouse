@@ -1,0 +1,563 @@
+{
+  "name": "SemanticModel",
+  "compatibilityLevel": 1200,
+  "model": {
+    "culture": "en-GB",
+    "dataSources": [
+      {
+        "name": "DS_AtlasFoodsDW",
+        "connectionString": "Provider=SQLOLEDB;Data Source=DESKTOP-RQSIDVB;Initial Catalog=AtlasFoods_DW;Integrated Security=SSPI;Persist Security Info=false",
+        "impersonationMode": "impersonateServiceAccount",
+        "annotations": [
+          {
+            "name": "ConnectionEditUISource",
+            "value": "SqlServer"
+          }
+        ]
+      }
+    ],
+    "tables": [
+      {
+        "name": "DimCustomer",
+        "columns": [
+          {
+            "name": "CustomerKey",
+            "dataType": "int64",
+            "isHidden": true,
+            "sourceColumn": "CustomerKey",
+            "sourceProviderType": "Integer"
+          },
+          {
+            "name": "CustomerID",
+            "dataType": "string",
+            "sourceColumn": "CustomerID",
+            "sourceProviderType": "Char"
+          },
+          {
+            "name": "CustomerName",
+            "dataType": "string",
+            "sourceColumn": "CustomerName",
+            "sourceProviderType": "WChar"
+          },
+          {
+            "name": "CustomerType",
+            "dataType": "string",
+            "sourceColumn": "CustomerType",
+            "sourceProviderType": "WChar"
+          },
+          {
+            "name": "City",
+            "dataType": "string",
+            "sourceColumn": "City",
+            "sourceProviderType": "WChar",
+            "dataCategory": "City"
+          },
+          {
+            "name": "Region",
+            "dataType": "string",
+            "sourceColumn": "Region",
+            "sourceProviderType": "WChar"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "DimCustomer",
+            "dataView": "full",
+            "source": {
+              "type": "query",
+              "query": " \t\t\t\tSELECT [dw].[DimCustomer].*   FROM [dw].[DimCustomer] ",
+              "dataSource": "DS_AtlasFoodsDW"
+            }
+          }
+        ],
+        "hierarchies": [
+          {
+            "name": "Customer Geography",
+            "levels": [
+              {
+                "name": "Region",
+                "ordinal": 0,
+                "column": "Region"
+              },
+              {
+                "name": "Customer",
+                "ordinal": 2,
+                "column": "CustomerName"
+              },
+              {
+                "name": "City",
+                "ordinal": 1,
+                "column": "City"
+              }
+            ]
+          }
+        ],
+        "annotations": [
+          {
+            "name": "_TM_ExtProp_QueryDefinition",
+            "value": " \t\t\t\tSELECT [dw].[DimCustomer].*   FROM [dw].[DimCustomer] "
+          },
+          {
+            "name": "_TM_ExtProp_DbTableName",
+            "value": "DimCustomer"
+          },
+          {
+            "name": "_TM_ExtProp_DbSchemaName",
+            "value": "dw"
+          }
+        ]
+      },
+      {
+        "name": "DimDate",
+        "dataCategory": "Time",
+        "columns": [
+          {
+            "name": "DateKey",
+            "dataType": "int64",
+            "isHidden": true,
+            "sourceColumn": "DateKey",
+            "sourceProviderType": "Integer"
+          },
+          {
+            "name": "FullDate",
+            "dataType": "dateTime",
+            "isKey": true,
+            "sourceColumn": "FullDate",
+            "formatString": "Short Date",
+            "sourceProviderType": "WChar",
+            "annotations": [
+              {
+                "name": "Format",
+                "value": "<Format Format=\"DateTimeShortDatePattern\" />"
+              }
+            ]
+          },
+          {
+            "name": "DayNumber",
+            "dataType": "int64",
+            "sourceColumn": "DayNumber",
+            "sourceProviderType": "UnsignedTinyInt"
+          },
+          {
+            "name": "MonthNumber",
+            "dataType": "int64",
+            "isHidden": true,
+            "sourceColumn": "MonthNumber",
+            "sourceProviderType": "UnsignedTinyInt"
+          },
+          {
+            "name": "MonthName",
+            "dataType": "string",
+            "sourceColumn": "MonthName",
+            "sortByColumn": "MonthNumber",
+            "sourceProviderType": "WChar"
+          },
+          {
+            "name": "QuarterNumber",
+            "dataType": "int64",
+            "sourceColumn": "QuarterNumber",
+            "sourceProviderType": "UnsignedTinyInt"
+          },
+          {
+            "name": "YearNumber",
+            "dataType": "int64",
+            "sourceColumn": "YearNumber",
+            "sourceProviderType": "SmallInt"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "DimDate",
+            "dataView": "full",
+            "source": {
+              "type": "query",
+              "query": " \t\t\t\tSELECT [dw].[DimDate].*   FROM [dw].[DimDate] ",
+              "dataSource": "DS_AtlasFoodsDW"
+            }
+          }
+        ],
+        "hierarchies": [
+          {
+            "name": "Calendar",
+            "levels": [
+              {
+                "name": "Year",
+                "ordinal": 0,
+                "column": "YearNumber"
+              },
+              {
+                "name": "Quarter",
+                "ordinal": 1,
+                "column": "QuarterNumber"
+              },
+              {
+                "name": "Month",
+                "ordinal": 2,
+                "column": "MonthName"
+              },
+              {
+                "name": "Date",
+                "ordinal": 3,
+                "column": "FullDate"
+              }
+            ]
+          }
+        ],
+        "annotations": [
+          {
+            "name": "_TM_ExtProp_QueryDefinition",
+            "value": " \t\t\t\tSELECT [dw].[DimDate].*   FROM [dw].[DimDate] "
+          },
+          {
+            "name": "_TM_ExtProp_DbTableName",
+            "value": "DimDate"
+          },
+          {
+            "name": "_TM_ExtProp_DbSchemaName",
+            "value": "dw"
+          }
+        ]
+      },
+      {
+        "name": "DimProduct",
+        "columns": [
+          {
+            "name": "ProductKey",
+            "dataType": "int64",
+            "isHidden": true,
+            "sourceColumn": "ProductKey",
+            "sourceProviderType": "Integer"
+          },
+          {
+            "name": "ProductID",
+            "dataType": "string",
+            "sourceColumn": "ProductID",
+            "sourceProviderType": "Char"
+          },
+          {
+            "name": "ProductName",
+            "dataType": "string",
+            "sourceColumn": "ProductName",
+            "sourceProviderType": "WChar"
+          },
+          {
+            "name": "Category",
+            "dataType": "string",
+            "sourceColumn": "Category",
+            "sourceProviderType": "WChar"
+          },
+          {
+            "name": "Brand",
+            "dataType": "string",
+            "sourceColumn": "Brand",
+            "sourceProviderType": "WChar"
+          },
+          {
+            "name": "UnitCost",
+            "dataType": "decimal",
+            "sourceColumn": "UnitCost",
+            "formatString": "#,0.00",
+            "sourceProviderType": "Numeric"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "DimProduct",
+            "dataView": "full",
+            "source": {
+              "type": "query",
+              "query": " \t\t\t\tSELECT [dw].[DimProduct].*   FROM [dw].[DimProduct] ",
+              "dataSource": "DS_AtlasFoodsDW"
+            }
+          }
+        ],
+        "hierarchies": [
+          {
+            "name": "Product Hierarchy",
+            "levels": [
+              {
+                "name": "Category",
+                "ordinal": 0,
+                "column": "Category"
+              },
+              {
+                "name": "Brand",
+                "ordinal": 1,
+                "column": "Brand"
+              },
+              {
+                "name": "Product",
+                "ordinal": 2,
+                "column": "ProductName"
+              }
+            ]
+          }
+        ],
+        "annotations": [
+          {
+            "name": "_TM_ExtProp_QueryDefinition",
+            "value": " \t\t\t\tSELECT [dw].[DimProduct].*   FROM [dw].[DimProduct] "
+          },
+          {
+            "name": "_TM_ExtProp_DbTableName",
+            "value": "DimProduct"
+          },
+          {
+            "name": "_TM_ExtProp_DbSchemaName",
+            "value": "dw"
+          }
+        ]
+      },
+      {
+        "name": "FactSales",
+        "columns": [
+          {
+            "name": "SalesKey",
+            "dataType": "int64",
+            "isHidden": true,
+            "sourceColumn": "SalesKey",
+            "sourceProviderType": "Integer"
+          },
+          {
+            "name": "SalesLineID",
+            "dataType": "int64",
+            "isHidden": true,
+            "sourceColumn": "SalesLineID",
+            "sourceProviderType": "Integer"
+          },
+          {
+            "name": "OrderID",
+            "dataType": "string",
+            "sourceColumn": "OrderID",
+            "sourceProviderType": "Char"
+          },
+          {
+            "name": "CustomerKey",
+            "dataType": "int64",
+            "isHidden": true,
+            "sourceColumn": "CustomerKey",
+            "sourceProviderType": "Integer"
+          },
+          {
+            "name": "ProductKey",
+            "dataType": "int64",
+            "isHidden": true,
+            "sourceColumn": "ProductKey",
+            "sourceProviderType": "Integer"
+          },
+          {
+            "name": "DateKey",
+            "dataType": "int64",
+            "isHidden": true,
+            "sourceColumn": "DateKey",
+            "sourceProviderType": "Integer"
+          },
+          {
+            "name": "Quantity",
+            "dataType": "int64",
+            "isHidden": true,
+            "sourceColumn": "Quantity",
+            "sourceProviderType": "Integer"
+          },
+          {
+            "name": "UnitPrice",
+            "dataType": "decimal",
+            "sourceColumn": "UnitPrice",
+            "formatString": "#,0.00",
+            "sourceProviderType": "Numeric"
+          },
+          {
+            "name": "SalesAmount",
+            "dataType": "decimal",
+            "isHidden": true,
+            "sourceColumn": "SalesAmount",
+            "formatString": "#,0.00",
+            "sourceProviderType": "Numeric"
+          },
+          {
+            "name": "TotalCost",
+            "dataType": "decimal",
+            "isHidden": true,
+            "sourceColumn": "TotalCost",
+            "formatString": "#,0.00",
+            "sourceProviderType": "Numeric"
+          },
+          {
+            "name": "Profit",
+            "dataType": "decimal",
+            "isHidden": true,
+            "sourceColumn": "Profit",
+            "formatString": "#,0.00",
+            "sourceProviderType": "Numeric"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "FactSales",
+            "dataView": "full",
+            "source": {
+              "type": "query",
+              "query": " \t\t\t\tSELECT [dw].[FactSales].*   FROM [dw].[FactSales] ",
+              "dataSource": "DS_AtlasFoodsDW"
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Total Revenue",
+            "expression": " SUM(FactSales[SalesAmount])",
+            "formatString": "#,0.00",
+            "displayFolder": "Financial"
+          },
+          {
+            "name": "Total Cost",
+            "expression": " SUM(FactSales[TotalCost])",
+            "formatString": "#,0.00",
+            "displayFolder": "Financial"
+          },
+          {
+            "name": "Total Profit",
+            "expression": " [Total Revenue] - [Total Cost]",
+            "formatString": "#,0.00",
+            "displayFolder": "Financial"
+          },
+          {
+            "name": "Profit Margin %",
+            "expression": [
+              "",
+              "DIVIDE(",
+              "    [Total Profit],",
+              "    [Total Revenue]",
+              ")"
+            ],
+            "formatString": "0.00%;-0.00%;0.00%",
+            "displayFolder": "Financial"
+          },
+          {
+            "name": "Total Quantity",
+            "expression": " SUM(FactSales[Quantity])",
+            "formatString": "#,0",
+            "displayFolder": "Sales"
+          },
+          {
+            "name": "Total Orders",
+            "expression": [
+              "",
+              "DISTINCTCOUNT(FactSales[OrderID])"
+            ],
+            "formatString": "#,0",
+            "displayFolder": "Sales"
+          },
+          {
+            "name": "Active Customers",
+            "expression": [
+              "",
+              "DISTINCTCOUNT(FactSales[CustomerKey])"
+            ],
+            "formatString": "#,0",
+            "displayFolder": "Sales"
+          },
+          {
+            "name": "Average Order Value",
+            "expression": [
+              "",
+              "DIVIDE(",
+              "    [Total Revenue],",
+              "    [Total Orders]",
+              ")"
+            ],
+            "formatString": "#,0.00",
+            "displayFolder": "Sales"
+          },
+          {
+            "name": "Revenue YTD",
+            "description": "Time Intelligence",
+            "expression": [
+              "",
+              "TOTALYTD(",
+              "    [Total Revenue],",
+              "    DimDate[FullDate]",
+              ")"
+            ],
+            "formatString": "#,0.00"
+          },
+          {
+            "name": "Revenue Previous Year",
+            "description": "Time Intelligence",
+            "expression": [
+              "",
+              "CALCULATE(",
+              "    [Total Revenue],",
+              "    SAMEPERIODLASTYEAR(DimDate[FullDate])",
+              ")"
+            ],
+            "formatString": "#,0.00"
+          },
+          {
+            "name": "Revenue Growth YoY %",
+            "description": "Time Intelligence",
+            "expression": [
+              "",
+              "VAR CurrentRevenue = [Total Revenue]",
+              "VAR PreviousRevenue = [Revenue Previous Year]",
+              "RETURN",
+              "    IF(",
+              "        HASONEVALUE(DimDate[YearNumber]),",
+              "        DIVIDE(",
+              "            CurrentRevenue - PreviousRevenue,",
+              "            PreviousRevenue",
+              "        ),",
+              "        BLANK()",
+              "    )"
+            ],
+            "formatString": "0.00%;-0.00%;0.00%"
+          }
+        ],
+        "annotations": [
+          {
+            "name": "_TM_ExtProp_QueryDefinition",
+            "value": " \t\t\t\tSELECT [dw].[FactSales].*   FROM [dw].[FactSales] "
+          },
+          {
+            "name": "_TM_ExtProp_DbTableName",
+            "value": "FactSales"
+          },
+          {
+            "name": "_TM_ExtProp_DbSchemaName",
+            "value": "dw"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "name": "e474a2cc-72e6-4d29-9d93-66a2a55e60a3",
+        "fromTable": "FactSales",
+        "fromColumn": "CustomerKey",
+        "toTable": "DimCustomer",
+        "toColumn": "CustomerKey"
+      },
+      {
+        "name": "b3a1ad6e-79c0-485d-96f0-8ec0e5533c9a",
+        "fromTable": "FactSales",
+        "fromColumn": "DateKey",
+        "toTable": "DimDate",
+        "toColumn": "DateKey"
+      },
+      {
+        "name": "49cd06ca-2d20-4c4c-95cb-3e6e482cfa82",
+        "fromTable": "FactSales",
+        "fromColumn": "ProductKey",
+        "toTable": "DimProduct",
+        "toColumn": "ProductKey"
+      }
+    ],
+    "annotations": [
+      {
+        "name": "ClientCompatibilityLevel",
+        "value": "400"
+      }
+    ]
+  },
+  "id": "SemanticModel"
+}

@@ -1,0 +1,44 @@
+/*
+    Project: Atlas Foods Data Warehouse
+    Author: Abdelmajid NIDNASSER
+    Description: Validate the deployed SSAS Tabular model
+    Database: AtlasFoodsAnalytics
+*/
+
+-- 
+
+EVALUATE
+ROW(
+    "Customers", COUNTROWS(DimCustomer),
+    "Products", COUNTROWS(DimProduct),
+    "Dates", COUNTROWS(DimDate),
+    "Sales", COUNTROWS(FactSales)
+)
+
+
+--
+
+EVALUATE
+ROW(
+    "Total Revenue", [Total Revenue],
+    "Total Cost", [Total Cost],
+    "Total Profit", [Total Profit],
+    "Profit Margin", [Profit Margin %],
+    "Total Quantity", [Total Quantity],
+    "Total Orders", [Total Orders],
+    "Active Customers", [Active Customers],
+    "Average Order Value", [Average Order Value]
+)
+
+
+--
+
+EVALUATE
+SUMMARIZECOLUMNS(
+    DimDate[YearNumber],
+    "Total Revenue", [Total Revenue],
+    "Revenue YTD", [Revenue YTD],
+    "Revenue Previous Year", [Revenue Previous Year],
+    "Revenue Growth YoY", [Revenue Growth YoY %]
+)
+ORDER BY DimDate[YearNumber]
