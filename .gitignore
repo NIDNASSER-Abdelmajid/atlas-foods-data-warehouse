@@ -1,16 +1,28 @@
-# Visual Studio local cache
+# Visual Studio
 .vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
 
 # Build artifacts
 [Bb]in/
 [Oo]bj/
+*.ispac
 
-# User-specific files
-*.user
-*.suo
-*.settings
+# SSIS
+*.dtproj.user
+
+# SSAS
 *.smproj.user
+*.bim.settings
 
 # Temporary files
 *.tmp
 *.log
+~$*.xlsx
+
+# Operating system
+.DS_Store
+Thumbs.db
+Desktop.ini
